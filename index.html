@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Evcil Hayvan Sınav Testi – 50 Soru</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ═══ RESET & BASE ═══ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 15px; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: #0a0f1e;
+      color: #e8eaed;
+      min-height: 100vh;
+      display: flex;
+      overflow-x: hidden;
+    }
+
+    /* ═══ SIDEBAR ═══ */
+    .sidebar {
+      width: 260px;
+      min-height: 100vh;
+      background: linear-gradient(180deg, #0d1528 0%, #111d35 100%);
+      border-right: 1px solid rgba(79,195,247,0.15);
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      position: fixed;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      overflow-y: auto;
+      z-index: 10;
+    }
+    .sidebar-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #ffd54f;
+      text-align: center;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255,213,79,0.2);
+    }
+    .score-box {
+      text-align: center;
+      padding: 12px;
+      background: rgba(79,195,247,0.08);
+      border-radius: 12px;
+      border: 1px solid rgba(79,195,247,0.15);
+    }
+    .score-box .label { font-size: 0.75rem; color: #788690; text-transform: uppercase; letter-spacing: 1px; }
+    .score-box .value { font-size: 1.5rem; font-weight: 800; color: #4fc3f7; margin-top: 4px; }
+
+    #q-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+    .q-cell {
+      width: 100%;
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      transition: all 0.2s;
+      color: #788690;
+    }
+    .q-cell:hover { background: rgba(79,195,247,0.15); border-color: #4fc3f7; color: #fff; transform: scale(1.08); }
+    .q-cell.q-current { background: rgba(79,195,247,0.25); border-color: #4fc3f7; color: #fff; box-shadow: 0 0 12px rgba(79,195,247,0.3); }
+    .q-cell.q-correct { background: rgba(0,230,118,0.2); border-color: #00e676; color: #00e676; }
+    .q-cell.q-wrong { background: rgba(255,82,82,0.2); border-color: #ff5252; color: #ff5252; }
+
+    .sidebar-legend { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+    .legend-item { display: flex; align-items: center; gap: 8px; font-size: 0.72rem; color: #788690; }
+    .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .legend-dot.ld-current { background: #4fc3f7; }
+    .legend-dot.ld-correct { background: #00e676; }
+    .legend-dot.ld-wrong { background: #ff5252; }
+
+    /* ═══ MAIN ═══ */
+    .main {
+      margin-left: 260px;
+      flex: 1;
+      padding: 32px 48px;
+      max-width: 900px;
+    }
+
+    /* Progress */
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 3px;
+      margin-bottom: 8px;
+      overflow: hidden;
+    }
+    #progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #4fc3f7, #00e5ff);
+      border-radius: 3px;
+      transition: width 0.4s ease;
+    }
+    #progress-text {
+      font-size: 0.75rem;
+      color: #788690;
+      text-align: right;
+      margin-bottom: 24px;
+    }
+
+    /* Question header */
+    .q-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    #q-number {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #4fc3f7;
+      letter-spacing: 0.5px;
+    }
+    #q-source {
+      font-size: 0.72rem;
+      color: #ffd54f;
+      background: rgba(255,213,79,0.1);
+      padding: 4px 12px;
+      border-radius: 20px;
+      border: 1px solid rgba(255,213,79,0.2);
+    }
+
+    /* Question text */
+    #q-text {
+      font-size: 1.25rem;
+      font-weight: 600;
+      line-height: 1.6;
+      color: #fff;
+      margin-bottom: 28px;
+      padding: 20px 24px;
+      background: linear-gradient(135deg, rgba(79,195,247,0.06) 0%, rgba(0,229,255,0.03) 100%);
+      border-radius: 16px;
+      border-left: 4px solid #4fc3f7;
+    }
+
+    /* Options */
+    #options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .option-btn {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 20px;
+      background: rgba(255,255,255,0.03);
+      border: 1.5px solid rgba(255,255,255,0.1);
+      border-radius: 14px;
+      color: #e8eaed;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.25s;
+      text-align: left;
+      font-family: inherit;
+    }
+    .option-btn:hover:not(:disabled) {
+      background: rgba(79,195,247,0.1);
+      border-color: rgba(79,195,247,0.4);
+      transform: translateX(4px);
+    }
+    .option-btn:disabled { cursor: default; }
+    .opt-letter {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(79,195,247,0.12);
+      color: #4fc3f7;
+      font-weight: 700;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+    .opt-text { flex: 1; line-height: 1.5; }
+
+    .option-btn.correct {
+      background: rgba(0,230,118,0.12) !important;
+      border-color: #00e676 !important;
+    }
+    .option-btn.correct .opt-letter { background: #00e676; color: #0a0f1e; }
+    .option-btn.wrong {
+      background: rgba(255,82,82,0.12) !important;
+      border-color: #ff5252 !important;
+    }
+    .option-btn.wrong .opt-letter { background: #ff5252; color: #fff; }
+
+    /* Explanation */
+    .explanation {
+      padding: 20px 24px;
+      border-radius: 14px;
+      margin-bottom: 24px;
+      animation: slideUp 0.35s ease;
+    }
+    .explanation.hidden { display: none; }
+    .expl-correct {
+      background: rgba(0,230,118,0.08);
+      border: 1px solid rgba(0,230,118,0.25);
+    }
+    .expl-wrong {
+      background: rgba(255,82,82,0.08);
+      border: 1px solid rgba(255,82,82,0.25);
+    }
+    .expl-header { font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; }
+    .expl-correct .expl-header { color: #00e676; }
+    .expl-wrong .expl-header { color: #ff5252; }
+    .expl-text { font-size: 0.95rem; line-height: 1.7; color: #e0e0e0; margin-bottom: 8px; }
+    .expl-source { font-size: 0.78rem; color: #ffd54f; font-weight: 500; }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Navigation */
+    .nav-buttons {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+    }
+    .nav-btn {
+      padding: 12px 32px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(79,195,247,0.3);
+      background: rgba(79,195,247,0.08);
+      color: #4fc3f7;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+    .nav-btn:hover:not(:disabled) {
+      background: rgba(79,195,247,0.2);
+      border-color: #4fc3f7;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 16px rgba(79,195,247,0.2);
+    }
+    .nav-btn:disabled { opacity: 0.3; cursor: default; }
+
+    /* ═══ RESULT MODAL ═══ */
+    .result-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+    .result-modal.hidden { display: none; }
+    .result-card {
+      background: linear-gradient(145deg, #111d35, #0d1528);
+      border: 1px solid rgba(79,195,247,0.2);
+      border-radius: 24px;
+      padding: 48px;
+      text-align: center;
+      max-width: 420px;
+      width: 90%;
+      animation: scaleIn 0.4s ease;
+    }
+    @keyframes scaleIn {
+      from { opacity: 0; transform: scale(0.85); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .result-emoji { font-size: 4rem; margin-bottom: 16px; }
+    .result-grade { font-size: 2rem; font-weight: 800; margin-bottom: 8px; }
+    .result-score { font-size: 1.4rem; font-weight: 600; color: #e8eaed; }
+    .result-pct { font-size: 1rem; color: #788690; margin: 8px 0 20px; }
+    .result-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+    .result-bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 1s ease;
+    }
+    .result-btn {
+      padding: 14px 36px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #4fc3f7, #00e5ff);
+      color: #0a0f1e;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+    .result-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,229,255,0.3); }
+
+    /* ═══ MOBILE HEADER (hidden on desktop) ═══ */
+    .mobile-header {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 56px;
+      background: linear-gradient(90deg, #0d1528, #111d35);
+      border-bottom: 1px solid rgba(79,195,247,0.15);
+      z-index: 50;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      padding-top: env(safe-area-inset-top);
+    }
+    .mobile-header .mh-score {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #4fc3f7;
+    }
+    .mobile-header .mh-title {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #ffd54f;
+    }
+    .mobile-header .mh-menu-btn {
+      width: 40px; height: 40px;
+      display: flex; align-items: center; justify-content: center;
+      border: 1px solid rgba(79,195,247,0.25);
+      border-radius: 10px;
+      background: rgba(79,195,247,0.08);
+      color: #4fc3f7;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+
+    /* ═══ SIDEBAR OVERLAY (mobile) ═══ */
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(4px);
+      z-index: 90;
+    }
+    .sidebar-overlay.open { display: block; }
+
+    /* ═══ RESPONSIVE ═══ */
+    @media (max-width: 768px) {
+      html { font-size: 14px; }
+
+      .mobile-header { display: flex; }
+
+      .sidebar {
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+        z-index: 100;
+        width: 280px;
+        padding-top: calc(24px + env(safe-area-inset-top));
+      }
+      .sidebar.open { transform: translateX(0); }
+
+      .main {
+        margin-left: 0;
+        padding: 72px 16px 32px 16px;
+        padding-top: calc(72px + env(safe-area-inset-top));
+        max-width: 100%;
+      }
+
+      #q-text {
+        font-size: 1.05rem;
+        padding: 16px 18px;
+        margin-bottom: 20px;
+      }
+
+      .q-header { flex-direction: column; align-items: flex-start; gap: 6px; }
+
+      .option-btn {
+        padding: 14px 16px;
+        gap: 12px;
+        font-size: 0.92rem;
+        border-radius: 12px;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .option-btn:active:not(:disabled) {
+        transform: scale(0.98);
+        background: rgba(79,195,247,0.15);
+      }
+      .opt-letter { width: 32px; height: 32px; font-size: 0.8rem; border-radius: 8px; }
+
+      .nav-buttons { gap: 10px; }
+      .nav-btn {
+        padding: 14px 24px;
+        font-size: 0.85rem;
+        flex: 1;
+        text-align: center;
+        border-radius: 10px;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .nav-btn:active:not(:disabled) { transform: scale(0.97); }
+
+      .explanation { padding: 16px 18px; }
+      .expl-text { font-size: 0.88rem; }
+
+      .result-card { padding: 32px 24px; border-radius: 20px; }
+      .result-emoji { font-size: 3rem; }
+      .result-grade { font-size: 1.6rem; }
+      .result-score { font-size: 1.1rem; }
+    }
+
+    @media (max-width: 380px) {
+      html { font-size: 13px; }
+      .main { padding: 66px 12px 24px 12px; }
+      #q-text { font-size: 0.95rem; padding: 14px 14px; }
+      .option-btn { padding: 12px 12px; font-size: 0.85rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MOBILE HEADER -->
+  <header class="mobile-header">
+    <span class="mh-score" id="mh-score">0 Doğru</span>
+    <span class="mh-title">📋 Sınav Testi</span>
+    <div class="mh-menu-btn" id="mh-menu-btn" onclick="toggleSidebar()">☰</div>
+  </header>
+
+  <!-- SIDEBAR OVERLAY -->
+  <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-title">📋 Soru Haritası</div>
+    <div class="score-box">
+      <div class="label">Puan</div>
+      <div class="value" id="score-display">0 Doğru</div>
+    </div>
+    <div id="q-grid"></div>
+    <div class="sidebar-legend">
+      <div class="legend-item"><div class="legend-dot ld-current"></div>Aktif soru</div>
+      <div class="legend-item"><div class="legend-dot ld-correct"></div>Doğru cevap</div>
+      <div class="legend-item"><div class="legend-dot ld-wrong"></div>Yanlış cevap</div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="progress-bar"><div id="progress-fill"></div></div>
+    <div id="progress-text">0 / 50</div>
+
+    <div class="q-header">
+      <span id="q-number">Soru 1 / 50</span>
+      <span id="q-source">Kaynak</span>
+    </div>
+
+    <div id="q-text"></div>
+    <div id="options"></div>
+    <div id="explanation" class="explanation hidden"></div>
+
+    <div class="nav-buttons">
+      <button class="nav-btn" id="btn-prev">← Önceki</button>
+      <button class="nav-btn" id="btn-next">Sonraki →</button>
+    </div>
+  </main>
+
+  <!-- RESULT MODAL -->
+  <div id="result-modal" class="result-modal hidden"></div>
+
+  <script>
+// ═══════════════════════════════════════════════════════════════
+//  Evcil Hayvan Sınav Testi – 50 Soru (Zor Düzey)
+//  Her açılışta şıklar karıştırılır.
+//  Yanlış cevapta kaynak ve açıklama gösterilir.
+// ═══════════════════════════════════════════════════════════════
+
+const questions = [
+  // ─── AKVARYUM BALIKLARI VE KAPLUMBAĞALAR (1-10) ───
+  {
+    q: "Akvaryum suyu, akvaryuma konulmadan önce en az kaç saat dinlendirilmelidir?",
+    options: ["6 – 8 saat", "12 – 24 saat", "48 – 72 saat", "2 – 4 saat"],
+    answer: 1,
+    source: "Akvaryum Balıkları ve Kaplumbağalar",
+    explanation: "Su akvaryuma konulmadan önce 12 – 24 saat dinlendirilmelidir. Suda klor varsa bu süre en az 48 saat olmalıdır."
+  },
+  {
+    q: "Akvaryum suyu sıcaklığı genellikle kaç °C arasında olmalıdır?",
+    options: ["18 – 21 °C", "22 – 27 °C", "28 – 34 °C", "15 – 19 °C"],
+    answer: 1,
+    source: "Akvaryum Balıkları ve Kaplumbağalar",
+    explanation: "Yetiştirilen balık cinsine göre değişkenlik göstermekle birlikte genellikle 22 – 27 °C arasında olmalıdır."
+  },
+  {
+    q: "Akvaryum zemini için kullanılan kum yüksekliği kaç cm olmalıdır?",
+    options: ["1 – 3 cm", "5 – 7 cm", "10 – 15 cm", "8 – 12 cm"],
+    answer: 1,
+    source: "Akvaryum Balıkları ve Kaplumbağalar",
+    explanation: "Kum yüksekliği 5 – 7 cm olmalıdır. Yuva ve üreme için gereklidir."
+  },
+  {
+    q: "Aşağıdakilerden hangisi bir akvaryum çeşidi DEĞİLDİR?",
+    options: ["Resif (Mercan) Akvaryumu", "Biyotop Akvaryum", "Plankton Akvaryumu", "Acı Su Akvaryumu"],
+    answer: 2,
+    source: "Akvaryum Balıkları ve Kaplumbağalar",
+    explanation: "Akvaryum çeşitleri: Acı Su, Tatlı Su, Karma, Bitki, Resif (Mercan) ve Biyotop Akvaryumu olarak sıralanmıştır. Plankton Akvaryumu bunlar arasında yoktur."
+  },
+  {
+    q: "Toplu beslemede yemlerin verilme sırası nasıl olmalıdır?",
+    options: ["Canl→Gevrek→Tablet", "Gevrek→Tablet→Canlı", "Tablet→Gevrek→Canlı", "Canlı→Tablet→Gevrek"],
+    answer: 2,
+    source: "Akvaryum Balıkları ve Kaplumbağalar",
+    explanation: "Toplu beslemede önce tablet yemler, sonra gevrekler, sonra canlı yemler azar azar verilir."
+  },
+  {
+    q: "Balıklar tatil öncesinde normal beslenmiş ise en fazla kaç hafta açlığa dayanabilirler?",
+    options: ["3 gün", "1 hafta", "İki hafta", "1 ay"],
+    answer: 2,
+    source: "Akvaryum Balıkları ve Kaplumbağalar",
+    explanation: "Balıklar tatil öncesinde normal beslenmişse, onlar iki hafta açlığa dayanabilirler."
+  },
+  {
+    q: "Kaplumbağalar kaç gruba ayrılır?",
+    options: ["2 (karada ve suda yaşayanlar)", "3 (karada, suda ve hem karada hem suda yaşayanlar)", "4 (karada, suda, yarı suda ve amfibik)", "5 farklı grup"],
+    answer: 1,
+    source: "Akvaryum Balıkları ve Kaplumbağalar",
+    explanation: "Kaplumbağalar karada (tortoise), suda (turtle, terrapin) ve hem karada hem suda (semiaquatic) yaşayanlar olarak üç gruba ayrılır."
+  },
+  {
+    q: "Su kaplumbağalarında ortamın su sıcaklığı kaç °C olmalıdır?",
+    options: ["18 – 23 °C", "24 – 29 °C", "30 – 35 °C", "15 – 20 °C"],
+    answer: 1,
+    source: "Akvaryum Balıkları ve Kaplumbağalar",
+    explanation: "Su kaplumbağalarında ortamın suyu 24-29 °C olmalı, haftada en az bir kez değiştirilmelidir."
+  },
+  {
+    q: "Kaplumbağalarda çevre ısısı en fazla kaç °C olmalıdır?",
+    options: ["35 °C", "38 °C", "42 °C", "30 °C"],
+    answer: 1,
+    source: "Akvaryum Balıkları ve Kaplumbağalar",
+    explanation: "Kaplumbağalarda çevre ısısı 38 °C'den fazla olmamalıdır."
+  },
+  {
+    q: "Yetişkin kaplumbağalar haftada kaç kez beslenebilir?",
+    options: ["Her gün", "Haftada 2-3 kez", "Haftada 1 kez", "Günde 2 kez"],
+    answer: 1,
+    source: "Akvaryum Balıkları ve Kaplumbağalar",
+    explanation: "Genç kaplumbağalar günde bir veya gün aşırı beslenirken, yetişkinler haftada 2-3 kez beslenebilir."
+  },
+
+  // ─── EVCİL HAYVAN BAKIMI – KÖPEKLER (11-25) ───
+  {
+    q: "Köpeğin taksonomik sınıflandırmasında 'Alt takım' hangisidir?",
+    options: ["Feliformia", "Caniformia (Köpeğimsiler)", "Carnivora", "Caninae"],
+    answer: 1,
+    source: "Evcil Hayvan Bakımı",
+    explanation: "Alt takım: Caniformia (Köpeğimsiler). Carnivora ise takımdır."
+  },
+  {
+    q: "Köpeklerin toplam kalıcı diş sayısı kaçtır?",
+    options: ["32", "36", "42", "38"],
+    answer: 2,
+    source: "Evcil Hayvan Bakımı",
+    explanation: "Üst çenede 6 kesici, 2 köpek, 8 küçük azı, 4 azı; alt çenede 6 kesici, 2 köpek, 8 küçük azı ve 6 azı olmak üzere toplam 42 adet kalıcı dişe sahiptirler."
+  },
+  {
+    q: "Köpeklerin kromozom sayısı kaç çifttir?",
+    options: ["23 çift", "38 çift", "39 çift (78 adet)", "36 çift"],
+    answer: 2,
+    source: "Evcil Hayvan Bakımı",
+    explanation: "Kromozom sayısı 39 çifttir (78 adet)."
+  },
+  {
+    q: "Köpeklerin normal beden sıcaklığı kaç °C'dir?",
+    options: ["36 – 37 °C", "38 – 39 °C", "39.5 – 41 °C", "37 – 38 °C"],
+    answer: 1,
+    source: "Evcil Hayvan Bakımı",
+    explanation: "Köpeklerde beden sıcaklığı 38 – 39 °C'dir."
+  },
+  {
+    q: "Köpeklerde gebelik süresi (gestation length) kaç gündür?",
+    options: ["45 – 55 gün", "60 – 66 gün", "70 – 80 gün", "30 – 40 gün"],
+    answer: 1,
+    source: "Evcil Hayvan Bakımı",
+    explanation: "Gebelik süresi (gestation length): 60-66 gün."
+  },
+  {
+    q: "Guinness'e göre en uzun yaşamış köpek kaç yıl yaşamıştır?",
+    options: ["24 yıl", "29 yıl 5 ay", "32 yıl", "26 yıl 3 ay"],
+    answer: 1,
+    source: "Evcil Hayvan Bakımı",
+    explanation: "Guinness'e göre en uzun yaşamış olan köpek 1910'da doğan ve 29 yıl 5 ay yaşayan bir Avullan çobanı köpeğidir."
+  },
+  {
+    q: "Köpeklerde en yeni AKC sınıflandırması (Herding Group – Çoban Köpekleri) hangi yılda oluşturulmuştur?",
+    options: ["1975", "1983", "1990", "1968"],
+    answer: 1,
+    source: "Evcil Hayvan Bakımı",
+    explanation: "En yeni AKC sınıflandırması (1983). Daha önce bu köpekler iş köpekleri grubundaydı."
+  },
+  {
+    q: "Ergin hayvanlarda canlı ağırlığın % kaçı sudur?",
+    options: ["%40", "%50", "%60", "%75"],
+    answer: 2,
+    source: "Evcil Hayvan Bakımı",
+    explanation: "Ergin hayvanlarda canlı ağırlığın %60 kadarı sudur. Su miktarının %20 kadarının kaybı ölüme yol açar."
+  },
+  {
+    q: "Köpeklerde 1 kg canlı ağırlık için verilecek maksimum kemik miktarı ne kadardır?",
+    options: ["5 g", "10 g", "20 g", "15 g"],
+    answer: 1,
+    source: "Evcil Hayvan Bakımı",
+    explanation: "Fazla miktarda kemik yedirme bir beslenme hatasıdır. 1 kg canlı ağırlık için 10 g kemik verilebilir."
+  },
+  {
+    q: "Köpeklerde temel eğitime başlangıç yaşı ne zamandır?",
+    options: ["1 aylık", "2 – 2,5 aylık", "4 – 5 aylık", "6 aylık"],
+    answer: 1,
+    source: "Evcil Hayvan Bakımı",
+    explanation: "Temel eğitime başlangıç yaşı olarak 2-2,5 aylık yaştan sonraki dönem en uygun zamandır."
+  },
+  {
+    q: "Köpek yavrusu biberonla beslenirken mama sıcaklığı kaç derece olmalıdır?",
+    options: ["30 – 32 derece", "37 – 38 derece", "40 – 42 derece", "25 – 28 derece"],
+    answer: 1,
+    source: "Evcil Hayvan Bakımı",
+    explanation: "Mama biberona koyulur ve sıcak su içinde 37-38 derece sıcaklığa getirilir."
+  },
+  {
+    q: "12 aylık yaştan itibaren köpeklerde günlük öğün sayısı kaçtır?",
+    options: ["3 öğün", "2 öğün", "1 öğün", "4 öğün"],
+    answer: 2,
+    source: "Evcil Hayvan Bakımı",
+    explanation: "3-6 aylık yaşlarda 3 öğün, 6-9 aylık yaşlarda 2 öğün, 12 aylık yaştan itibaren ise 1 öğün yeterlidir."
+  },
+  {
+    q: "Yavru köpeklerde göz ve kulaklar ilk kaç gün kapalıdır?",
+    options: ["7 gün", "10 gün", "15 gün", "21 gün"],
+    answer: 2,
+    source: "Evcil Hayvan Bakımı",
+    explanation: "Yavrularda göz ve kulaklar ilk 15 gün kapalıdır."
+  },
+  {
+    q: "20 kg canlı ağırlıktaki ergin bir köpeğe günde ne kadar yiyecek verilmelidir?",
+    options: ["750 g", "1000 g", "1200 g", "400 g"],
+    answer: 2,
+    source: "Evcil Hayvan Bakımı",
+    explanation: "Canlı ağırlık 5 kg = 400 g, 10 kg = 750 g, 15 kg = 1000 g, 20 kg = 1200 g."
+  },
+  {
+    q: "Köpeklerde eğitim süresi (bir seans) ne kadar olmalıdır?",
+    options: ["5 dakika", "10 – 20 dakika", "30 – 45 dakika", "1 saat"],
+    answer: 1,
+    source: "Evcil Hayvan Bakımı",
+    explanation: "Eğitimin süresi iyi belirlenmelidir (Köpeğin ilgi düzeyine göre 10-20 dakika arası)."
+  },
+
+  // ─── EVCİL HAYVAN BAKIMI – KEDİLER (26-35) ───
+  {
+    q: "Evcil kedinin tür adı (trinominal) nedir?",
+    options: ["Canis lupus familiaris", "Felis silvestris catus", "Felis leo", "Panthera pardus"],
+    answer: 1,
+    source: "Evcil Hayvan Bakımı",
+    explanation: "Evcil kedi tür adı: Felis silvestris catus."
+  },
+  {
+    q: "Kedilerde toplam diş sayısı (üst + alt çene) kaçtır?",
+    options: ["28", "30", "32", "36"],
+    answer: 1,
+    source: "Evcil Hayvan Bakımı",
+    explanation: "Üst çenede 16 (6İ,2C,6PM,2M), alt çenede 14 (6İ,2C,4PM,2M) diş bulunur. Toplam: 30 diş."
+  },
+  {
+    q: "Kediler günde yaklaşık kaç saat uyurlar?",
+    options: ["8 saat", "12 saat", "16 saat", "20 saat"],
+    answer: 2,
+    source: "Evcil Hayvan Bakımı",
+    explanation: "Kediler uyumayı sever, günde yaklaşık 16 saat uyurlar."
+  },
+  {
+    q: "Kedilerin duyma frekans genişliği kaç kHz'e kadar ulaşabilir?",
+    options: ["45 kHz", "65 kHz", "85 kHz", "100 kHz"],
+    answer: 2,
+    source: "Evcil Hayvan Bakımı",
+    explanation: "Duyma frekans genişliği çok fazla olup 85 kHz'e kadar olan yüksek frekanslı sesleri duyabilirler."
+  },
+  {
+    q: "Kedilerde besinin sindirim sisteminden geçişi kaç saattir?",
+    options: ["8 saat", "13 saat", "22 saat", "46 saat"],
+    answer: 1,
+    source: "Evcil Hayvan Bakımı",
+    explanation: "Besinin sindirim sisteminden geçişi kedide 13 saat (köpekte 22, insanda 46 saat)."
+  },
+  {
+    q: "Ergin bir kedinin günlük su tüketimi yaklaşık ne kadardır?",
+    options: ["100 ml", "200 ml", "500 ml", "50 ml"],
+    answer: 1,
+    source: "Evcil Hayvan Bakımı",
+    explanation: "Ergin bir kedinin günlük su tüketimi 200 ml kadardır."
+  },
+  {
+    q: "Yeni doğan kedilerde anne tarafından beslenemiyorsa ilk 8 gün günde kaç kez beslenmelidir?",
+    options: ["4 kez", "6 kez", "8 kez", "10 kez"],
+    answer: 2,
+    source: "Evcil Hayvan Bakımı",
+    explanation: "İlk 8 gün günde 8 kez, 8. günden 3 haftaya kadar günde 5-6 kez, sütten kesilene kadar 4 kez sütle beslenmelidir."
+  },
+  {
+    q: "Kedilerde yaşlılık dönemi başlangıç yaşı kaçtır?",
+    options: ["5 yaş", "8 yaş", "10 yaş", "12 yaş"],
+    answer: 1,
+    source: "Evcil Hayvan Bakımı",
+    explanation: "Kediler yaşlılık dönemi başlangıç yaşı 8'dir."
+  },
+  {
+    q: "Çiğ balıklarda bulunan ve kedilerdeki B1 vitaminini yıkımlayan enzimin adı nedir?",
+    options: ["Lipase", "Thiaminase", "Protease", "Amilaz"],
+    answer: 1,
+    source: "Evcil Hayvan Bakımı",
+    explanation: "Çiğ balıklarda thiaminase enzimi bulunur ve kedilerdeki B1 vitaminini yıkımlar. Haşlanarak verilmeli ve tek başına fazla miktarda verilmemelidir."
+  },
+  {
+    q: "Mısır'da kedilerin simgelediği tanrıça kimdir?",
+    options: ["İsis", "Bastet", "Sekhmet", "Hathor"],
+    answer: 1,
+    source: "Evcil Hayvan Bakımı",
+    explanation: "Mısır'da kediler annelik ve bereket tanrıçası 'Bastet'i simgeliyordu."
+  },
+
+  // ─── EVCİL HAYVANLAR VE HUKUK (36-40) ───
+  {
+    q: "5199 Sayılı Kanun'un temel amacı nedir?",
+    options: [
+      "Hayvanların rahat, doğal ve sağlıklı bir ortamda yaşamalarını sağlamak",
+      "Hayvan ticaretini düzenlemek",
+      "Sokak hayvanlarını toplamak",
+      "Veteriner hekimlerin yetkilerini belirlemek"
+    ],
+    answer: 0,
+    source: "Evcil Hayvanlar ve Hukuk",
+    explanation: "5199 Sayılı Hayvanları Koruma Kanunu'nun amacı, hayvanların rahat, doğal ve sağlıklı bir ortamda yaşamalarını sağlamak; onlara uygun ve iyi muamele edilmesini temin etmektir."
+  },
+  {
+    q: "Türk Borçlar Kanunu'na göre hayvan sahibinin sorumluluğu hangi tür sorumluluktur?",
+    options: ["Kusur sorumluluğu", "Kusursuz sorumluluk", "Cezai sorumluluk", "İdari sorumluluk"],
+    answer: 1,
+    source: "Evcil Hayvanlar ve Hukuk",
+    explanation: "Türk Borçlar Kanunu'na göre hayvan sahibi, hayvanının başkalarına verdiği zararlardan kusursuz sorumluluk ilkesi gereği hukuken sorumludur."
+  },
+  {
+    q: "Hayvanın serbest bırakılması sonucu birine zarar vermesi durumunda en fazla ne kadar hapis cezası öngörülmektedir?",
+    options: ["3 aya kadar", "6 aya kadar", "1 yıla kadar", "2 yıla kadar"],
+    answer: 1,
+    source: "Evcil Hayvanlar ve Hukuk",
+    explanation: "Hayvanın serbest bırakılması sonucu birine zarar vermesi, cezai sonuçlar doğurabilir ve altı aya kadar hapis veya para cezası ile cezalandırılabilir."
+  },
+  {
+    q: "Türk Medeni Kanunu'na göre hayvanlar klasik olarak hangi statüde değerlendirilmiştir?",
+    options: ["Canlı varlık", "Eşya statüsü", "Tüzel kişilik", "Korunan varlık"],
+    answer: 1,
+    source: "Evcil Hayvanlar ve Hukuk",
+    explanation: "Türk Medeni Kanunu'na göre hayvanlar klasik olarak eşya statüsünde değerlendirilmiştir. Ancak 5199 sayılı kanun ile 'özel bir statü' tanınmıştır."
+  },
+  {
+    q: "Apartmanda evcil hayvan yasağı konusunda mahkemelerin genel tutumu nedir?",
+    options: [
+      "Tamamen yasaklanabilir",
+      "Yönetim planında açıkça yasak olmadıkça tamamen yasaklanması genellikle geçerli sayılmaz",
+      "Kat maliklerinin bireysel kararına bağlıdır",
+      "Belediye izni gereklidir"
+    ],
+    answer: 1,
+    source: "Evcil Hayvanlar ve Hukuk",
+    explanation: "Mahkemelerin güncel kararlarına göre yönetim planında açıkça yasak olmadıkça evcil hayvanların tamamen yasaklanması genellikle geçerli sayılmamaktadır."
+  },
+
+  // ─── KAFES KUŞLARI (41-45) ───
+  {
+    q: "Macaw (mavi-altın macaw) papağanlarının ortalama yaşam süresi ne kadardır?",
+    options: ["25 – 40 yıl", "50 – 60 yıl", "75 – 100 yıl", "30 – 50 yıl"],
+    answer: 2,
+    source: "Kafes Kuşları",
+    explanation: "Macaw: Ortalama ağırlığı 1000–1500 gr, yaşama süresi 75–100 yıldır. En uzun ömürlü papağan türüdür."
+  },
+  {
+    q: "Kafes yapımında galvanize metal malzeme kullanımı neden tehlikelidir?",
+    options: ["Paslanma riski", "Çinko zehirlenmesine yol açar", "Ağır olması", "Isı iletkenliği yüksek"],
+    answer: 1,
+    source: "Kafes Kuşları",
+    explanation: "Kafes yapımında ucuz olması nedeniyle tercih edilen galvanize metal malzemeler çinko zehirlenmesine yol açabilmektedir."
+  },
+  {
+    q: "Papağan diyetlerinde tohum oranı yüzde kaç olmalıdır?",
+    options: ["%10 – 15", "%20 – 25", "%40 – 50", "%30 – 35"],
+    answer: 1,
+    source: "Kafes Kuşları",
+    explanation: "Normal olarak papağan diyetlerinin %20–25 yüksek kaliteli tohum, %40 filizlendirilmiş tohum, %40 sebze ve vitamin bulunacak şekilde hazırlanması en uygunudur."
+  },
+  {
+    q: "Kanaryalar uzun yıllar madenlerde hangi amaçla kullanılmıştır?",
+    options: [
+      "Işık kaynağı olarak",
+      "Karbon monoksit ve metan gibi toksik gazlara karşı erken uyarı sistemi",
+      "Böcekleri avlamak için",
+      "Madencilere eşlik etmek için"
+    ],
+    answer: 1,
+    source: "Kafes Kuşları",
+    explanation: "Kanaryalar uzun yıllar kömür madenlerinde, karbon monoksit ve metan gibi toksik gazlara karşı erken uyarı sistemi olarak kullanılmıştır."
+  },
+  {
+    q: "Muhabbet kuşlarında erkeklerin ceresi hangi renktir?",
+    options: ["Beyaz", "Açık/koyu mavi", "Pembe", "Sarı"],
+    answer: 1,
+    source: "Kafes Kuşları",
+    explanation: "Erkeklerin ceresi açık/koyu mavi, dişilerin ise beyazdır."
+  },
+
+  // ─── KEMİRGENLER (46-50) ───
+  {
+    q: "Tavşanlar kemirgenler (Rodentia) sınıfında değil, hangi sınıfta yer alır?",
+    options: ["Carnivora", "Lagomorpha", "Insectivora", "Chiroptera"],
+    answer: 1,
+    source: "Kemirgenler",
+    explanation: "Tavşanlar üst çenelerindeki iki çift kesici diş bulunmasıyla Lagomorpha sınıfında yer alan memeli hayvanlardır. Kemirgenlerden farklı olarak iki çift kesici dişleri vardır."
+  },
+  {
+    q: "Tavşanlarda ortam sıcaklığı en fazla kaç °C olmalıdır?",
+    options: ["20 °C", "25 °C", "30 °C", "35 °C"],
+    answer: 1,
+    source: "Kemirgenler",
+    explanation: "Tavşanlar terleyemedikleri için kaldığı ortamın ısısı 25 °C'den yüksek olmamalıdır. Yüksek sıcaklıklarda ısı çarpması oluşur."
+  },
+  {
+    q: "Tavşanlarda kendi dışkısını yeme davranışının adı nedir?",
+    options: ["Pika", "Kaprofaji", "Koprofili", "Geomeji"],
+    answer: 1,
+    source: "Kemirgenler",
+    explanation: "Tavşanlarda dışkı yeme davranışına kaprofaji denir. Bu durum tavşanın sağlıklı olması için gerekli bir durumdur ve asla engel olunmamalıdır."
+  },
+  {
+    q: "Hamsterlerde oda sıcaklığı kaç °C'nin altına düşerse kış uykusuna yatabilirler?",
+    options: ["5 °C", "10 °C", "15 °C", "0 °C"],
+    answer: 1,
+    source: "Kemirgenler",
+    explanation: "Oda ısısı 10 °C'nin altına düştüğünde süreklilik oluşursa hamsterler kış uykusuna yatabilirler."
+  },
+  {
+    q: "Tavşanlarda gebelik süresi kaç gündür?",
+    options: ["14 – 21 gün", "28 – 35 gün", "40 – 50 gün", "60 – 66 gün"],
+    answer: 1,
+    source: "Kemirgenler",
+    explanation: "Tavşanlarda gebelik süresi 28 – 35 gündür. Her doğumda yavru sayısı 1-18 (ortalama 6-10) olabilir."
+  }
+];
+
+// ═══════════════ UYGULAMA DURUMU ═══════════════
+let currentQ = 0;
+let score = 0;
+let answered = new Array(questions.length).fill(null);
+let shuffledMaps = [];
+
+// ═══════════════ KARISTIRMA ═══════════════
+function shuffleOptions() {
+  shuffledMaps = questions.map((q) => {
+    const indices = q.options.map((_, i) => i);
+    for (let i = indices.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [indices[i], indices[j]] = [indices[j], indices[i]];
+    }
+    return indices;
+  });
+}
+
+// ═══════════════ RENDER ═══════════════
+function renderQuestion() {
+  const q = questions[currentQ];
+  const map = shuffledMaps[currentQ];
+
+  document.getElementById("q-number").textContent = `Soru ${currentQ + 1} / ${questions.length}`;
+  document.getElementById("q-source").textContent = q.source;
+  document.getElementById("q-text").textContent = q.q;
+
+  const optContainer = document.getElementById("options");
+  optContainer.innerHTML = "";
+
+  const letters = ["A", "B", "C", "D"];
+  map.forEach((origIdx, displayIdx) => {
+    const btn = document.createElement("button");
+    btn.className = "option-btn";
+    btn.dataset.origIdx = origIdx;
+    btn.innerHTML = `<span class="opt-letter">${letters[displayIdx]}</span><span class="opt-text">${q.options[origIdx]}</span>`;
+    btn.onclick = () => selectAnswer(origIdx, btn);
+
+    if (answered[currentQ] !== null) {
+      btn.disabled = true;
+      if (origIdx === q.answer) {
+        btn.classList.add("correct");
+      } else if (origIdx === answered[currentQ] && origIdx !== q.answer) {
+        btn.classList.add("wrong");
+      }
+    }
+
+    optContainer.appendChild(btn);
+  });
+
+  // Açıklama
+  const explBox = document.getElementById("explanation");
+  if (answered[currentQ] !== null) {
+    explBox.classList.remove("hidden");
+    const isCorrect = answered[currentQ] === q.answer;
+    explBox.className = `explanation ${isCorrect ? "expl-correct" : "expl-wrong"}`;
+    explBox.innerHTML = `
+      <div class="expl-header">${isCorrect ? "✅ Doğru!" : "❌ Yanlış!"}</div>
+      <div class="expl-text">${q.explanation}</div>
+      <div class="expl-source">📚 Kaynak: ${q.source}</div>
+    `;
+  } else {
+    explBox.classList.add("hidden");
+  }
+
+  // Buton durumları
+  document.getElementById("btn-prev").disabled = currentQ === 0;
+  document.getElementById("btn-next").disabled = currentQ === questions.length - 1;
+
+  updateProgress();
+  updateSidebar();
+}
+
+function selectAnswer(origIdx, btn) {
+  if (answered[currentQ] !== null) return;
+  const q = questions[currentQ];
+  answered[currentQ] = origIdx;
+
+  if (origIdx === q.answer) {
+    score++;
+    btn.classList.add("correct");
+  } else {
+    btn.classList.add("wrong");
+    // Doğruyu işaretle
+    document.querySelectorAll(".option-btn").forEach((b) => {
+      if (parseInt(b.dataset.origIdx) === q.answer) b.classList.add("correct");
+    });
+  }
+
+  // Tüm butonları devre dışı bırak
+  document.querySelectorAll(".option-btn").forEach((b) => (b.disabled = true));
+
+  // Açıklamayı göster
+  const explBox = document.getElementById("explanation");
+  const isCorrect = origIdx === q.answer;
+  explBox.classList.remove("hidden");
+  explBox.className = `explanation ${isCorrect ? "expl-correct" : "expl-wrong"}`;
+  explBox.innerHTML = `
+    <div class="expl-header">${isCorrect ? "✅ Doğru!" : "❌ Yanlış!"}</div>
+    <div class="expl-text">${q.explanation}</div>
+    <div class="expl-source">📚 Kaynak: ${q.source}</div>
+  `;
+
+  updateProgress();
+  updateSidebar();
+  updateScore();
+
+  // Tüm sorular cevaplandıysa sonuç göster
+  if (answered.every((a) => a !== null)) {
+    setTimeout(showResults, 800);
+  }
+}
+
+// ═══════════════ NAVİGASYON ═══════════════
+function nextQ() {
+  if (currentQ < questions.length - 1) {
+    currentQ++;
+    renderQuestion();
+  }
+}
+function prevQ() {
+  if (currentQ > 0) {
+    currentQ--;
+    renderQuestion();
+  }
+}
+function goToQ(idx) {
+  currentQ = idx;
+  renderQuestion();
+}
+
+// ═══════════════ PROGRESS & SIDEBAR ═══════════════
+function updateProgress() {
+  const answeredCount = answered.filter((a) => a !== null).length;
+  const pct = (answeredCount / questions.length) * 100;
+  document.getElementById("progress-fill").style.width = pct + "%";
+  document.getElementById("progress-text").textContent = `${answeredCount} / ${questions.length}`;
+}
+
+function updateScore() {
+  document.getElementById("score-display").textContent = `${score} Doğru`;
+  const mhScore = document.getElementById("mh-score");
+  if (mhScore) mhScore.textContent = `${score} Doğru`;
+}
+
+function updateSidebar() {
+  const grid = document.getElementById("q-grid");
+  grid.innerHTML = "";
+  for (let i = 0; i < questions.length; i++) {
+    const cell = document.createElement("div");
+    cell.className = "q-cell";
+    cell.textContent = i + 1;
+    if (i === currentQ) cell.classList.add("q-current");
+    if (answered[i] !== null) {
+      cell.classList.add(answered[i] === questions[i].answer ? "q-correct" : "q-wrong");
+    }
+    cell.onclick = () => goToQ(i);
+    grid.appendChild(cell);
+  }
+}
+
+// ═══════════════ SONUÇLAR ═══════════════
+function showResults() {
+  const pct = Math.round((score / questions.length) * 100);
+  let grade, emoji, color;
+  if (pct >= 90) { grade = "Mükemmel"; emoji = "🏆"; color = "#00e676"; }
+  else if (pct >= 70) { grade = "İyi"; emoji = "👍"; color = "#4fc3f7"; }
+  else if (pct >= 50) { grade = "Orta"; emoji = "📝"; color = "#ffd54f"; }
+  else { grade = "Yetersiz"; emoji = "📖"; color = "#ff5252"; }
+
+  const modal = document.getElementById("result-modal");
+  modal.innerHTML = `
+    <div class="result-card">
+      <div class="result-emoji">${emoji}</div>
+      <div class="result-grade" style="color:${color}">${grade}</div>
+      <div class="result-score">${score} / ${questions.length}</div>
+      <div class="result-pct">%${pct} Başarı</div>
+      <div class="result-bar-bg"><div class="result-bar-fill" style="width:${pct}%;background:${color}"></div></div>
+      <button class="result-btn" onclick="restartTest()">🔄 Testi Yeniden Başlat</button>
+    </div>
+  `;
+  modal.classList.remove("hidden");
+}
+
+function restartTest() {
+  currentQ = 0;
+  score = 0;
+  answered = new Array(questions.length).fill(null);
+  shuffleOptions();
+  document.getElementById("result-modal").classList.add("hidden");
+  updateScore();
+  renderQuestion();
+}
+
+// ═══════════════ MOBİL SIDEBAR ═══════════════
+function toggleSidebar() {
+  document.getElementById("sidebar").classList.toggle("open");
+  document.getElementById("sidebar-overlay").classList.toggle("open");
+}
+function closeSidebar() {
+  document.getElementById("sidebar").classList.remove("open");
+  document.getElementById("sidebar-overlay").classList.remove("open");
+}
+
+// ═══════════════ BAŞLAT ═══════════════
+document.addEventListener("DOMContentLoaded", () => {
+  shuffleOptions();
+  updateScore();
+  renderQuestion();
+
+  document.getElementById("btn-prev").onclick = prevQ;
+  document.getElementById("btn-next").onclick = nextQ;
+
+  // Klavye navigasyon
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight") nextQ();
+    if (e.key === "ArrowLeft") prevQ();
+  });
+
+  // Swipe navigasyon (mobil)
+  let touchStartX = 0;
+  let touchEndX = 0;
+  const mainEl = document.querySelector(".main");
+
+  mainEl.addEventListener("touchstart", (e) => {
+    touchStartX = e.changedTouches[0].screenX;
+  }, { passive: true });
+
+  mainEl.addEventListener("touchend", (e) => {
+    touchEndX = e.changedTouches[0].screenX;
+    const diff = touchStartX - touchEndX;
+    if (Math.abs(diff) > 60) {
+      if (diff > 0) nextQ();    // sola kaydır → sonraki
+      else prevQ();              // sağa kaydır → önceki
+    }
+  }, { passive: true });
+
+  // Mobil sidebar'da soru tıklandığında sidebar kapat
+  document.getElementById("q-grid").addEventListener("click", () => {
+    if (window.innerWidth <= 768) closeSidebar();
+  });
+});
+  </script>
+</body>
+</html>
